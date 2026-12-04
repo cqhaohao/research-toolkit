@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+
+# 脚本默认输出
+*-render/
+*-figures/
+*-preview.png
+*.escaped.md
