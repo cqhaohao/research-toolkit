@@ -8,6 +8,7 @@ Windows 环境下做技术调研 / 文档产出时反复用到的命令行小工
 |---|---|---|
 | `pdf_render.py` | PDF 整页渲染成 PNG；按"种子 + 闭包合并"提取插图 | PyMuPDF |
 | `excel_recalc.py` | 用 Excel COM 重算 openpyxl 公式并回写缓存值；导出区域 PNG 预览；核查公式缓存 | openpyxl、pywin32 |
+| `lark_md_precheck.py` | 飞书 Markdown 导入预检：转义代码区之外的敏感字符；导入前后结构数量对账 | 无（标准库） |
 
 ## 安装
 
@@ -49,6 +50,18 @@ python -X utf8 excel_recalc.py preview estimate.xlsx --sheet 汇总 --range A1:F
 
 Excel 2007（COM 12.0）即可运行，无需新版 Office。
 
+## lark_md_precheck.py
+
+```bash
+# 转义代码区之外的 $ < _ ~ [ ]（含中文区间写法 "1~2 周" 的 ~），另存为 <文件名>.escaped.md
+python -X utf8 lark_md_precheck.py escape report.md
+
+# 导入后对账：标题 / 表格行 / 围栏 / 链接数，"差异"列非空就是导入丢了内容
+python -X utf8 lark_md_precheck.py stats report.md lark-export.md
+```
+
+规则：行内代码与代码围栏原样保留；链接只转义 text、不动 URL；加粗 `**...**` 递归处理内部文本，不会把 `**` 对切开。
+
 ## 踩坑速查
 
 | 现象 | 原因 / 处理 |
@@ -58,6 +71,7 @@ Excel 2007（COM 12.0）即可运行，无需新版 Office。
 | pandas 读 openpyxl 生成的 xlsx 全是 None | openpyxl 不写缓存值，先 `excel_recalc.py recalc` |
 | `EXCEL.EXE` 后台残留 | COM 用完要 `Quit` + `del` + `gc.collect()`；用 `DispatchEx` 起独立实例 |
 | 预览导出报错 | 目标工作表处于隐藏状态时 `ChartObjects.Add` 失败，脚本会临时取消隐藏 |
+| 飞书导入后丢字 / 格式错乱 | 代码区外的 `$ < _ ~ [ ]` 要转义：导入前 `escape`，导入后 `stats` 对账 |
 | 控制台输出中文报 `UnicodeEncodeError` | 用 `python -X utf8` 运行 |
 
 ## License

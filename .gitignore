@@ -6,3 +6,6 @@ __pycache__/
 *-figures/
 *-preview.png
 *.escaped.md
+
+# 本地自动化（定时重试脚本与日志）
+.staging/
