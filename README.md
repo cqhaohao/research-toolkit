@@ -9,6 +9,7 @@ Windows 环境下做技术调研 / 文档产出时反复用到的命令行小工
 | `pdf_render.py` | PDF 整页渲染成 PNG；按"种子 + 闭包合并"提取插图 | PyMuPDF |
 | `excel_recalc.py` | 用 Excel COM 重算 openpyxl 公式并回写缓存值；导出区域 PNG 预览；核查公式缓存 | openpyxl、pywin32 |
 | `lark_md_precheck.py` | 飞书 Markdown 导入预检：转义代码区之外的敏感字符；导入前后结构数量对账 | 无（标准库） |
+| `github_net_probe.py` | GitHub 连通性三路探测（直连 / 系统代理 / 显式代理），给出 git 代理配置建议 | 无（标准库） |
 
 ## 安装
 
@@ -62,6 +63,15 @@ python -X utf8 lark_md_precheck.py stats report.md lark-export.md
 
 规则：行内代码与代码围栏原样保留；链接只转义 text、不动 URL；加粗 `**...**` 递归处理内部文本，不会把 `**` 对切开。
 
+## github_net_probe.py
+
+```bash
+python -X utf8 github_net_probe.py                                  # 直连 + 系统代理
+python -X utf8 github_net_probe.py --proxy http://127.0.0.1:7890    # 额外探测显式代理
+```
+
+对 `api.github.com` / `github.com` / `raw.githubusercontent.com` / `codeload.github.com` 分别探测，输出耗时表和建议：是否需要 `git config --global http.proxy`、某域名走代理也不通（节点故障，换节点）、大文件是否该直连 `codeload`。
+
 ## 踩坑速查
 
 | 现象 | 原因 / 处理 |
@@ -72,6 +82,8 @@ python -X utf8 lark_md_precheck.py stats report.md lark-export.md
 | `EXCEL.EXE` 后台残留 | COM 用完要 `Quit` + `del` + `gc.collect()`；用 `DispatchEx` 起独立实例 |
 | 预览导出报错 | 目标工作表处于隐藏状态时 `ChartObjects.Add` 失败，脚本会临时取消隐藏 |
 | 飞书导入后丢字 / 格式错乱 | 代码区外的 `$ < _ ~ [ ]` 要转义：导入前 `escape`，导入后 `stats` 对账 |
+| git 连 GitHub 报 SSL / 连接重置 | 先跑 `github_net_probe.py --proxy ...` 看哪条路通，再决定是否配 `http.proxy` |
+| 某域名走代理也超时 | 代理节点对该域名故障，换节点；不要误判为"没配代理" |
 | 控制台输出中文报 `UnicodeEncodeError` | 用 `python -X utf8` 运行 |
 
 ## License
